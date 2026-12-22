@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeckFlotante — Floating Stream Deck, Radial HUD &amp; Visual Tab Board for Chrome</title>
+  <meta name="description" content="Instant floating macOS Glass Dock, GTA-style Radial HUD with 20 Fans & 3D Cover Flow, and Visual Tab Board (M) on any website. 14-day free trial, no registration required." />
+  <link rel="icon" type="image/png" href="icon128.png" />
+  <style>
+    :root {
+      --bg: #070811;
+      --bg-2: #0d1020;
+      --card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #8b5cf6;
+      --accent-2: #38bdf8;
+      --gold: #fbbf24;
+      --green: #4ade80;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI Variable Display', 'SF Pro Display', 'Inter', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(900px 520px at 15% -10%, rgba(139, 92, 246, 0.22), transparent 60%),
+        radial-gradient(800px 500px at 88% 4%, rgba(56, 189, 248, 0.16), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { width: min(1140px, 92vw); margin: 0 auto; }
+
+    /* Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(7, 8, 17, 0.72);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      letter-spacing: -0.02em;
+    }
+    .brand-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #8b5cf6, #38bdf8);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.4);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: #fff; }
+    .nav-actions { display: flex; align-items: center; gap: 10px; }
+    .lang-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 99px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .lang-btn:hover { background: rgba(255, 255, 255, 0.14); }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-weight: 700;
+      font-size: 14px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, filter 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .btn-pri {
+      background: linear-gradient(135deg, #8b5cf6, #6366f1);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.36);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      color: #111827;
+      box-shadow: 0 10px 28px rgba(251, 191, 36, 0.28);
+    }
+    .btn-sec {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: var(--border);
+      color: #f8fafc;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 74px 0 56px;
+      text-align: center;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 99px;
+      background: rgba(139, 92, 246, 0.14);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      color: #ddd6fe;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(36px, 5.6vw, 62px);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.06;
+      max-width: 900px;
+      margin: 0 auto 18px;
+      background: linear-gradient(180deg, #ffffff 30%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: clamp(16px, 2vw, 19px);
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .hero-sub {
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    /* Interactive Stage Preview */
+    .stage-wrap {
+      margin: 44px auto 0;
+      background: linear-gradient(160deg, rgba(20, 24, 42, 0.85), rgba(10, 12, 24, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6);
+      position: relative;
+      overflow: hidden;
+    }
+    .stage-tabs {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .stage-tab {
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .stage-tab.active {
+      background: rgba(139, 92, 246, 0.24);
+      border-color: rgba(139, 92, 246, 0.65);
+      color: #fff;
+    }
+    .stage-canvas {
+      min-height: 250px;
+      border-radius: 18px;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.2), transparent 60%),
+        linear-gradient(135deg, #0f172a, #1e1b4b 55%, #0c4a6e);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px;
+      gap: 18px;
+    }
+    .demo-dock {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .dock-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+    .dock-ico:hover {
+      transform: translateY(-10px) scale(1.26);
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.45);
+    }
+    .demo-hud {
+      position: relative;
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      border: 2px solid rgba(167, 139, 250, 0.55);
+      background: rgba(15, 23, 42, 0.62);
+      backdrop-filter: blur(18px);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.3);
+    }
+    .hud-ring-item {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+    }
+    .demo-board {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(120px, 180px));
+      gap: 12px;
+      width: 100%;
+      max-width: 600px;
+    }
+    .board-col {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+    }
+    .board-col h4 { font-size: 12px; color: #a78bfa; margin-bottom: 8px; }
+    .board-item {
+      font-size: 12px;
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 5px;
+      color: #e2e8f0;
+    }
+    .stage-caption {
+      font-size: 13px;
+      color: #cbd5e1;
+      max-width: 560px;
+    }
+    .hidden { display: none !important; }
+
+    /* Stats strip */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin: 48px 0 24px;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    .stat strong {
+      display: block;
+      font-size: 28px;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .stat span { font-size: 13px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 72px 0; }
+    .sec-head { text-align: center; margin-bottom: 42px; }
+    .sec-head h2 {
+      font-size: clamp(28px, 4vw, 40px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      margin-bottom: 10px;
+    }
+    .sec-head p { color: var(--muted); max-width: 620px; margin: 0 auto; }
+
+    /* Features Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .feat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .feat:hover { border-color: rgba(139, 92, 246, 0.5); transform: translateY(-3px); }
+    .feat-ico {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: rgba(139, 92, 246, 0.16);
+      border: 1px solid rgba(139, 92, 246, 0.35);
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      margin-bottom: 14px;
+    }
+    .feat h3 { font-size: 17px; margin-bottom: 8px; }
+    .feat p { font-size: 14px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      align-items: stretch;
+    }
+    .price-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .price-card.featured {
+      border-color: rgba(251, 191, 36, 0.65);
+      background: linear-gradient(160deg, rgba(251, 191, 36, 0.11), rgba(139, 92, 246, 0.12));
+      box-shadow: 0 18px 46px rgba(251, 191, 36, 0.12);
+    }
+    .ribbon {
+      position: absolute;
+      top: -11px;
+      right: 16px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24);
+      color: #111827;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.04em;
+    }
+    .price-tier { font-size: 15px; font-weight: 800; color: #e2e8f0; }
+    .price-val { font-size: 34px; font-weight: 900; letter-spacing: -0.03em; line-height: 1; }
+    .price-val small { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .price-desc { font-size: 13px; color: var(--muted); min-height: 40px; }
+    .price-list { list-style: none; display: flex; flex-direction: column; gap: 8px; font-size: 13px; color: #cbd5e1; margin-bottom: 10px; }
+    .price-list li::before { content: "★ "; color: var(--gold); font-weight: 800; }
+    .price-card.free .price-list li::before { content: "✓ "; color: var(--green); }
+    .price-card .btn { margin-top: auto; width: 100%; }
+
+    /* Legal & Privacy */
+    .legal-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .legal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+    }
+    .legal-box h3 { font-size: 18px; margin-bottom: 10px; color: #fff; }
+    .legal-box p, .legal-box li { font-size: 13.5px; color: var(--muted); margin-bottom: 8px; }
+    .legal-box ul { padding-left: 18px; }
+
+    footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 32px 0 44px;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .foot-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    .foot-links { display: flex; gap: 18px; flex-wrap: wrap; }
+    .foot-links a:hover { color: #cbd5e1; }
+
+    @media (max-width: 960px) {
+      .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .pricing-grid, .grid-3, .legal-grid { grid-template-columns: 1fr; }
+      .demo-board { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#">
+        <span class="brand-ico" aria-hidden="true">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="#fff" stroke-width="1.9">
+            <rect x="2.5" y="2.5" width="6" height="6" rx="1.6"/>
+            <rect x="11.5" y="2.5" width="6" height="6" rx="1.6"/>
+            <rect x="2.5" y="11.5" width="6" height="6" rx="1.6"/>
+            <rect x="11.5" y="11.5" width="6" height="6" rx="1.6"/>
+          </svg>
+        </span>
+        <span>DeckFlotante</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features" data-i18n="navFeatures">Features</a>
+        <a href="#pricing" data-i18n="navPricing">Pricing</a>
+        <a href="#privacy" data-i18n="navPrivacy">Privacy</a>
+        <a href="#terms" data-i18n="navTerms">Refunds &amp; Terms</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="lang-btn" id="lang-toggle">ES / EN</button>
+        <a href="#pricing" class="btn btn-pri" data-i18n="navCta">Start 14-Day Trial</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="pill" data-i18n="heroPill">★ Chrome &amp; Brave Extension · 14-Day Free Trial · No Registration</div>
+        <h1 data-i18n="heroTitle">Your Floating Stream Deck &amp; Radial HUD on Every Website.</h1>
+        <p data-i18n="heroDesc">Stop drowning in tabs. Launch your favorite sites in 0.2 seconds with a transparent macOS Glass Dock, a GTA-style Radial HUD with 20 Fans &amp; 3D Cover Flow, and a Visual Tab Board (M) — without replacing your New Tab page.</p>
+        <div class="hero-cta">
+          <a href="#pricing" class="btn btn-pri" data-i18n="heroBtn1">Get DeckFlotante Free</a>
+          <a href="#features" class="btn btn-sec" data-i18n="heroBtn2">Explore 58+ Layouts</a>
+        </div>
+        <div class="hero-sub" data-i18n="heroSub">100% local in your browser · Free Forever Plan included after 14-day Pro trial.</div>
+
+        <div class="stage-wrap">
+          <div class="stage-tabs">
+            <button type="button" class="stage-tab active" data-mode="dock" data-i18n="tabDock">macOS Glass Dock (0)</button>
+            <button type="button" class="stage-tab" data-mode="hud" data-i18n="tabHud">Radial HUD &amp; 3D Cards (Right-Click)</button>
+            <button type="button" class="stage-tab" data-mode="board" data-i18n="tabBoard">Visual Tab Board (M)</button>
+          </div>
+          <div class="stage-canvas">
+            <div id="view-dock" class="demo-dock" aria-label="macOS Glass Dock preview">
+              <div class="dock-ico" style="background:linear-gradient(135deg,#4285F4,#34A853)">G</div>
+              <div class="dock-ico" style="background:#FF0000">▶</div>
+              <div class="dock-ico" style="background:#1877F2">f</div>
+              <div class="dock-ico" style="background:linear-gradient(135deg,#F58529,#DD2A7B,#8134AF)">◎</div>
+              <div class="dock-ico" style="background:#1DB954">♫</div>
+              <div class="dock-ico" style="background:#10A37F">✦</div>
+              <div class="dock-ico" style="background:#FF4500">r/</div>
+              <div class="dock-ico" style="background:#111827">♪</div>
+              <div class="dock-ico" style="background:linear-gradient(135deg,#8B5CF6,#38BDF8)">⌕</div>
+            </div>
+
+            <div id="view-hud" class="demo-hud hidden" aria-label="Radial HUD preview">
+              <div class="hud-ring-item" style="top:8px;left:85px;background:#4285F4">G</div>
+              <div class="hud-ring-item" style="top:36px;right:18px;background:#FF0000">▶</div>
+              <div class="hud-ring-item" style="bottom:36px;right:18px;background:#1DB954">♫</div>
+              <div class="hud-ring-item" style="bottom:8px;left:85px;background:#10A37F">✦</div>
+              <div class="hud-ring-item" style="bottom:36px;left:18px;background:#FF4500">r/</div>
+              <div class="hud-ring-item" style="top:36px;left:18px;background:#8B5CF6">⌕</div>
+              <span style="font-size:11px;font-weight:800;color:#e2e8f0;letter-spacing:.05em">WHEEL + CLICK</span>
+            </div>
+
+            <div id="view-board" class="demo-board hidden" aria-label="Visual Tab Board preview">
+              <div class="board-col">
+                <h4>MAIN</h4>
+                <div class="board-item">Google Search</div>
+                <div class="board-item">YouTube Studio</div>
+                <div class="board-item">ChatGPT</div>
+              </div>
+              <div class="board-col">
+                <h4>WORK</h4>
+                <div class="board-item">Gmail Inbox</div>
+                <div class="board-item">Google Drive</div>
+                <div class="board-item">GitHub Repos</div>
+              </div>
+              <div class="board-col">
+                <h4>OPEN TABS</h4>
+                <div class="board-item">+ Drag to stash</div>
+                <div class="board-item">🧹 Close duplicates</div>
+                <div class="board-item">📝 Sticky Notes</div>
+              </div>
+            </div>
+
+            <p class="stage-caption" id="stage-caption" data-i18n="capDock">Hover the icons above! Transparent macOS Glass Dock with smooth magnification, 1–9 keyboard shortcuts, and multi-select launch.</p>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><strong>58+</strong><span data-i18n="stLayouts">Panel &amp; Dock Layouts</span></div>
+          <div class="stat"><strong>70+</strong><span data-i18n="stThemes">Glass &amp; Pro Themes</span></div>
+          <div class="stat"><strong>3 Modes</strong><span data-i18n="stHud">Classic, 20 Fans &amp; 3D Cards</span></div>
+          <div class="stat"><strong>100%</strong><span data-i18n="stLocal">Local &amp; Private Storage</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="featTitle">Built for Speed, Designed to Stand Out</h2>
+          <p data-i18n="featSub">Everything you need to navigate the web faster without cluttering your screen.</p>
+        </div>
+        <div class="grid-3">
+          <article class="feat">
+            <div class="feat-ico">⚡</div>
+            <h3 data-i18n="f1T">macOS Glass Dock &amp; 58 Layouts</h3>
+            <p data-i18n="f1D">Choose from floating 3×3 grids, macOS magnifying docks, magnetic edge tabs, Minecraft hotbars, and borderless glass styles.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-ico">◎</div>
+            <h3 data-i18n="f2T">Radial HUD + 20 Fans + 3D Cover Flow</h3>
+            <p data-i18n="f2D">Hold right-click anywhere on the web to open your HUD. Spin with the mouse wheel, multi-select pages, and launch them together.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-ico">🗂</div>
+            <h3 data-i18n="f3T">Visual Tab Board (Key M)</h3>
+            <p data-i18n="f3D">Organize folders with drag-and-drop, stash open tabs to free RAM, close duplicate tabs in one click, and jot down sticky notes.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-ico">🎨</div>
+            <h3 data-i18n="f4T">Custom WebP Textures &amp; Framing</h3>
+            <p data-i18n="f4D">Upload your own backgrounds (auto-converted to WebP), frame X/Y position cleanly without empty borders, and add 12 parallax effects.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-ico">✦</div>
+            <h3 data-i18n="f5T">30 Animated CSS Mascots</h3>
+            <p data-i18n="f5D">Personalize your floating launcher button with 30 lightweight animated mascots — zero heavy videos or battery drain.</p>
+          </article>
+          <article class="feat">
+            <div class="feat-ico">🔒</div>
+            <h3 data-i18n="f6T">Zero Tracking · Instant Startup</h3>
+            <p data-i18n="f6D">All bookmarks, layouts, and custom themes stay inside your browser's local storage. No account required to start.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="pricing">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 data-i18n="priceTitle">Simple, Transparent Pricing</h2>
+          <p data-i18n="priceSub">Try every Pro ★ feature free for 14 days — no credit card required. After 14 days, keep using the Free Plan forever or upgrade anytime.</p>
+        </div>
+        <div class="pricing-grid">
+          <div class="price-card free">
+            <div class="price-tier" data-i18n="pFreeName">Free Plan</div>
+            <div class="price-val">$0 <small data-i18n="pForever">/ forever</small></div>
+            <p class="price-desc" data-i18n="pFreeDesc">Starts with a 14-day full Pro trial, then continues free forever with core tools.</p>
+            <ul class="price-list">
+              <li data-i18n="pf1">14-day full Pro trial included</li>
+              <li data-i18n="pf2">15 free layouts (including macOS Glass Dock)</li>
+              <li data-i18n="pf3">Classic Radial HUD + Visual Board (M)</li>
+              <li data-i18n="pf4">Up to 2 sections &amp; Prism mascot</li>
+            </ul>
+            <a href="#privacy" class="btn btn-sec" data-i18n="pFreeBtn">Included on Install</a>
+          </div>
+
+          <div class="price-card">
+            <div class="price-tier" data-i18n="pMoName">Pro Monthly ★</div>
+            <div class="price-val">$2.99 <small data-i18n="pPerMo">/ month</small></div>
+            <p class="price-desc" data-i18n="pMoDesc">Full access to every Pro ★ feature with flexible monthly billing. Cancel anytime.</p>
+            <ul class="price-list">
+              <li data-i18n="pp1">All 58+ layouts &amp; 70+ themes</li>
+              <li data-i18n="pp2">HUD: 20 Fans + 3D Cover Flow</li>
+              <li data-i18n="pp3">Custom WebP textures &amp; Parallax</li>
+              <li data-i18n="pp4">30 Mascots + Unlimited sections</li>
+            </ul>
+            <a href="#terms" class="btn btn-sec" data-i18n="pMoBtn">Choose Monthly</a>
+          </div>
+
+          <div class="price-card">
+            <div class="price-tier" data-i18n="pYrName">Pro Annual ★</div>
+            <div class="price-val">$14.99 <small data-i18n="pPerYr">/ year</small></div>
+            <p class="price-desc" data-i18n="pYrDesc">Just $1.25/month — save 58% compared to monthly billing.</p>
+            <ul class="price-list">
+              <li data-i18n="pp1b">All 58+ layouts &amp; 70+ themes</li>
+              <li data-i18n="pp2b">HUD: 20 Fans + 3D Cover Flow</li>
+              <li data-i18n="pp3b">Custom WebP textures &amp; Parallax</li>
+              <li data-i18n="pp4b">30 Mascots + Unlimited sections</li>
+            </ul>
+            <a href="#terms" class="btn btn-pri" data-i18n="pYrBtn">Choose Annual</a>
+          </div>
+
+          <div class="price-card featured">
+            <span class="ribbon" data-i18n="pRibbon">BEST VALUE · LIFETIME</span>
+            <div class="price-tier" data-i18n="pLifeName">Pro Lifetime ★</div>
+            <div class="price-val">$24.99 <small data-i18n="pOnce">one-time</small></div>
+            <p class="price-desc" data-i18n="pLifeDesc">Pay once, unlock every Pro ★ feature forever. Zero recurring fees.</p>
+            <ul class="price-list">
+              <li data-i18n="pp1c">All 58+ layouts &amp; 70+ themes</li>
+              <li data-i18n="pp2c">HUD: 20 Fans + 3D Cover Flow</li>
+              <li data-i18n="pp3c">Custom WebP textures &amp; Parallax</li>
+              <li data-i18n="pp4c">Lifetime license key via Dodo Payments</li>
+            </ul>
+            <a href="#terms" class="btn btn-gold" data-i18n="pLifeBtn">Unlock Forever</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="privacy">
+      <div class="wrap">
+        <div class="legal-grid">
+          <div class="legal-box">
+            <h3 data-i18n="privTitle">Privacy Policy</h3>
+            <p data-i18n="priv1"><strong>DeckFlotante</strong> respects your privacy. Your bookmarks, layouts, notes, and custom textures are stored strictly locally in your browser via <code>chrome.storage.local</code>.</p>
+            <ul>
+              <li data-i18n="priv2">We do not collect, sell, or share your browsing history or personal data.</li>
+              <li data-i18n="priv3">Optional permissions (<code>tabs</code> and <code>bookmarks</code>) are only requested when you explicitly save open tabs or import bookmarks.</li>
+              <li data-i18n="priv4">When you activate a Pro license key, only your license key is sent to Dodo Payments' public license verification API (<code>live.dodopayments.com</code>) to confirm entitlement.</li>
+            </ul>
+          </div>
+
+          <div class="legal-box" id="terms">
+            <h3 data-i18n="termsTitle">Terms of Sale &amp; 14-Day Refund Policy</h3>
+            <p data-i18n="terms1"><strong>Seller:</strong> DeckFlotante is developed and sold independently by <strong>Jeremias Arbelo</strong> (not Google). Payments, taxes, and license key delivery are securely processed by <strong>Dodo Payments</strong> as Merchant of Record.</p>
+            <ul>
+              <li data-i18n="terms2"><strong>14-Day Free Trial:</strong> New installations include 14 days of full Pro access with no credit card required. Afterward, you automatically continue on the Free Plan unless you activate a Pro license.</li>
+              <li data-i18n="terms3"><strong>14-Day Refund Guarantee:</strong> Not satisfied with Pro? Request a full refund within 14 days of purchase.</li>
+              <li data-i18n="terms4"><strong>Cancel Anytime:</strong> Monthly ($2.99/mo) and Annual ($14.99/yr) subscriptions can be cancelled at any time before renewal.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot-row">
+      <div>© <span id="year"></span> <strong>DeckFlotante</strong> by Jeremias Arbelo. Payments securely handled by Dodo Payments.</div>
+      <div class="foot-links">
+        <a href="#features" data-i18n="navFeatures2">Features</a>
+        <a href="#pricing" data-i18n="navPricing2">Pricing</a>
+        <a href="#privacy" data-i18n="navPrivacy2">Privacy Policy</a>
+        <a href="#terms" data-i18n="navTerms2">Refunds &amp; Terms</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.getElementById("year").textContent = String(new Date().getFullYear());
+
+    const CAPS = {
+      en: {
+        dock: "Hover the icons above! Transparent macOS Glass Dock with smooth magnification, 1–9 keyboard shortcuts, and multi-select launch.",
+        hud: "Hold right-click anywhere on any webpage to open your Radial HUD. Spin with the mouse wheel, mark multiple pages, or switch to 20 Fans & 3D Cover Flow.",
+        board: "Press M anywhere to open your floating Visual Tab Board. Drag open tabs into color folders, close duplicates in 1 click, and keep sticky notes."
+      },
+      es: {
+        dock: "¡Pasá el mouse por los íconos! Dock macOS transparente con efecto lupa, atajos 1–9 y multi-selección para abrir varias páginas juntas.",
+        hud: "Mantené clic derecho en cualquier web para abrir la Ruleta HUD. Girá con la ruedita, marcá varias páginas o pasate a los 20 Abanicos y Tarjetas 3D.",
+        board: "Tocá la tecla M en cualquier página para abrir tu Tablero Visual flotante. Arrastrá pestañas abiertas a carpetas, cerrá duplicadas y anotá notas rápidas."
+      }
+    };
+
+    const I18N = {
+      es: {
+        navFeatures: "Funciones", navPricing: "Precios", navPrivacy: "Privacidad", navTerms: "Reembolsos y Términos",
+        navFeatures2: "Funciones", navPricing2: "Precios", navPrivacy2: "Política de Privacidad", navTerms2: "Reembolsos y Términos",
+        navCta: "Probar 14 días gratis",
+        heroPill: "★ Extensión Chrome y Brave · 14 días gratis · Sin registro",
+        heroTitle: "Tu Stream Deck Flotante y Ruleta HUD en Cualquier Web.",
+        heroDesc: "Dejá de perder tiempo entre pestañas. Abrí tus webs favoritas en 0.2 segundos con un Dock macOS transparente, Ruleta HUD con 20 Abanicos y Tarjetas 3D, y Tablero Visual (M) sin reemplazar tu Nueva Pestaña.",
+        heroBtn1: "Empezar 14 días gratis",
+        heroBtn2: "Ver los 58+ diseños",
+        heroSub: "100% local en tu navegador · Plan Gratuito para siempre al terminar la prueba de 14 días.",
+        tabDock: "Dock macOS Vidrio (0)", tabHud: "Ruleta HUD y Tarjetas 3D (Clic der.)", tabBoard: "Tablero Visual (M)",
+        stLayouts: "Diseños de Panel y Docks", stThemes: "Temas Vidrio y Pro", stHud: "Clásico, 20 Abanicos y 3D", stLocal: "Almacenamiento Local y Privado",
+        featTitle: "Hecho para ahorrar tiempo, diseñado para lucirse",
+        featSub: "Todo lo que necesitás para moverte más rápido en el navegador sin tapar tu pantalla.",
+        f1T: "Dock macOS y 58 Diseños", f1D: "Elegí entre grillas 3×3 flotantes, Dock macOS con lupa, solapas magnéticas, Hotbar Minecraft y estilos sin fondo.",
+        f2T: "Ruleta HUD + 20 Abanicos + Tarjetas 3D", f2D: "Mantené clic derecho en cualquier web para abrir el HUD. Girá con la ruedita, marcá varias páginas y abriles todas juntas.",
+        f3T: "Tablero Visual de Pestañas (Tecla M)", f3D: "Organizá carpetas arrastrando pestañas abiertas para liberar RAM, cerrá duplicadas en 1 clic y usá notas adhesivas.",
+        f4T: "Texturas WebP Propias y Encuadre", f4D: "Subí tus propias imágenes (convertidas a WebP), mové el encuadre X/Y sin dejar bordes vacíos y sumá 12 efectos Parallax.",
+        f5T: "30 Mascotas Animadas en CSS", f5D: "Personalizá tu botón flotante con 30 mascotas animadas súper livianas, sin videos pesados ni consumo extra.",
+        f6T: "Cero Rastreo · Arranque Instantáneo", f6D: "Todos tus marcadores, diseños y temas quedan en tu navegador. No necesitás crear cuenta para empezar.",
+        priceTitle: "Precios Claros y Transparentes",
+        priceSub: "Probá todas las funciones Pro ★ gratis durante 14 días sin tarjeta. Después seguís con el Plan Gratuito para siempre o activás Pro.",
+        pFreeName: "Plan Gratuito", pForever: "/ para siempre", pFreeDesc: "Incluye 14 días de prueba Pro completa y después sigue gratis con las funciones base.",
+        pf1: "14 días de prueba Pro completa", pf2: "15 diseños gratis (incluye Dock macOS)", pf3: "Ruleta HUD Clásica + Tablero (M)", pf4: "Hasta 2 secciones y mascota Prisma", pFreeBtn: "Incluido al instalar",
+        pMoName: "Pro Mensual ★", pPerMo: "/ mes", pMoDesc: "Acceso completo a todas las funciones ★ mes a mes. Cancelás cuando quieras.", pMoBtn: "Elegir Mensual",
+        pYrName: "Pro Anual ★", pPerYr: "/ año", pYrDesc: "Solo $1.25/mes — ahorrás 58% frente al plan mensual.", pYrBtn: "Elegir Anual",
+        pRibbon: "MEJOR VALOR · PARA SIEMPRE", pLifeName: "Pro Permanente ★", pOnce: "pago único", pLifeDesc: "Pagás una sola vez y desbloqueás todas las funciones ★ para siempre.", pLifeBtn: "Desbloquear siempre",
+        pp1: "Los 58+ diseños y 70+ temas", pp2: "HUD: 20 Abanicos + Tarjetas 3D", pp3: "Texturas WebP, encuadre y Parallax", pp4: "30 Mascotas + Secciones ilimitadas",
+        pp1b: "Los 58+ diseños y 70+ temas", pp2b: "HUD: 20 Abanicos + Tarjetas 3D", pp3b: "Texturas WebP, encuadre y Parallax", pp4b: "30 Mascotas + Secciones ilimitadas",
+        pp1c: "Los 58+ diseños y 70+ temas", pp2c: "HUD: 20 Abanicos + Tarjetas 3D", pp3c: "Texturas WebP, encuadre y Parallax", pp4c: "Licencia permanente por Dodo Payments",
+        privTitle: "Política de Privacidad",
+        priv1: "DeckFlotante respeta tu privacidad. Tus accesos, diseños, notas y texturas se guardan únicamente de forma local en tu navegador (chrome.storage.local).",
+        priv2: "No recopilamos, vendemos ni compartimos tu historial de navegación ni datos personales.",
+        priv3: "Los permisos opcionales (tabs y bookmarks) solo se solicitan cuando elegís guardar pestañas abiertas o importar marcadores.",
+        priv4: "Al activar una licencia Pro, solo se envía tu clave de licencia a la API pública de Dodo Payments (live.dodopayments.com) para verificarla.",
+        termsTitle: "Términos de Venta y Política de Reembolso (14 días)",
+        terms1: "Vendedor: DeckFlotante es desarrollado y vendido de forma independiente por Jeremias Arbelo (no por Google). Los pagos, impuestos y claves de licencia los procesa Dodo Payments.",
+        terms2: "Prueba gratis de 14 días: las instalaciones nuevas incluyen 14 días de acceso Pro sin tarjeta. Luego pasás automáticamente al Plan Gratuito.",
+        terms3: "Garantía de reembolso de 14 días: si no estás conforme con Pro, podés pedir el reembolso completo dentro de los 14 días.",
+        terms4: "Cancelación libre: las suscripciones Mensual ($2.99/mes) y Anual ($14.99/año) se pueden cancelar en cualquier momento."
+      }
+    };
+
+    const EN_ORIGINALS = {};
+    document.querySelectorAll("[data-i18n]").forEach((el) => {
+      EN_ORIGINALS[el.dataset.i18n] = el.textContent;
+    });
+
+    let currentLang = "en";
+    let currentMode = "dock";
+
+    function updateCaption() {
+      document.getElementById("stage-caption").textContent = CAPS[currentLang][currentMode];
+    }
+
+    document.querySelectorAll(".stage-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentMode = btn.dataset.mode;
+        document.querySelectorAll(".stage-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        ["dock", "hud", "board"].forEach((m) => {
+          document.getElementById("view-" + m).classList.toggle("hidden", m !== currentMode);
+        });
+        updateCaption();
+      });
+    });
+
+    document.getElementById("lang-toggle").addEventListener("click", () => {
+      currentLang = currentLang === "en" ? "es" : "en";
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        el.textContent = currentLang === "es" && I18N.es[key] ? I18N.es[key] : EN_ORIGINALS[key];
+      });
+      updateCaption();
+    });
+  </script>
+</body>
+</html>
